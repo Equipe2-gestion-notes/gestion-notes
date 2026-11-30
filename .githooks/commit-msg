@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+msg_file="$1"
+first_line=$(head -n 1 "$msg_file")
+
+case "$first_line" in
+  "Merge "*|"Revert "*) exit 0 ;;
+esac
+
+pattern="^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?: .+"
+if ! printf '%s\n' "$first_line" | grep -Eq "$pattern"; then
+  echo "Erreur commit-msg : le message doit suivre Conventional Commits (ex: 'chore(hooks): ajoute les hooks partagés')." >&2
+  exit 1
+fi
