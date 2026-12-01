@@ -60,6 +60,24 @@ Vérifier leur activation :
 ```bash
 git config --get core.hooksPath
 ```
+Les hooks versionnés dans `.githooks/` :
+
+- `commit-msg` refuse un message qui ne respecte pas Conventional Commits ;
+- `pre-commit` refuse un fichier `.env`, une clé privée et tout fichier de plus de 5 Mo.
+
+Essai à faire une fois les hooks activés, sur une branche jetable :
+
+```bash
+git switch -c essai-hooks
+git commit --allow-empty -m "chore: essai du hook"
+git commit --allow-empty -m "correction"
+git switch develop
+git branch -D essai-hooks
+```
+
+Le premier commit est accepté, le second est refusé par `commit-msg`.
+
+Sous Windows, le fichier `.gitattributes` impose les fins de ligne Unix (LF) aux scripts de hooks. Un hook local peut être contourné avec `--no-verify` : la CI refait donc le contrôle des messages de commit.
 
 Le résultat attendu est :
 
@@ -78,11 +96,19 @@ Si les hooks ne fonctionnent pas, vérifier que le dossier `.githooks` est prés
 
 Chaque Pull Request doit :
 
-- Avoir un titre explicite.
-- Décrire les modifications effectuées.
-- Associer une Issue lorsque cela est pertinent.
-- Présenter les tests réalisés.
-- Être relue et approuvée avant fusion.
+- Avoir un titre explicite, au format Conventional Commits.
+- Viser `develop` (jamais `main`, sauf release et hotfix).
+- Décrire le besoin, les modifications effectuées et les tests réalisés.
+- Associer l'issue concernée (`Closes #n`, ou `Refs #n` si l'issue est partagée).
+- Signaler l'usage d'un outil d'IA dans la description ; chaque ligne doit pouvoir être expliquée.
+- Avoir une branche nettoyée avant la revue (`git rebase -i develop`, uniquement sur sa propre branche).
+
+Revue :
+
+- Le relecteur est un autre membre que l'auteur : personne n'approuve sa propre PR.
+- La revue est réelle : le relecteur lit les changements et laisse au moins un commentaire utile (question ou remarque) avant d'approuver.
+- La CI doit être verte avant la fusion.
+- Aucun `git push --force` sur une branche partagée, aucun commit direct sur `main` ou `develop`.
 
 ## 7. Version stable
 
