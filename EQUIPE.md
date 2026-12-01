@@ -4,7 +4,7 @@ Complétez une ligne par membre. Le login GitHub doit être celui qui apparaît 
 
 | Nom et prénom | Login GitHub | Spécialité | Rôle principal dans le projet |
 |---|---|---|---|
-| À compléter | freshhottest720 | À compléter | Chef d'équipe : coordination, dépôt, branches principales, intégration |
+| À compléter | freshhottest720 | GL | Chef d'équipe : coordination, dépôt, branches principales, intégration |
 | ZAMBO TADDEÏ Stéphane | lamelo-007 | IABD | Membre 2 : CONTRIBUTING.md, conventions d'équipe, recette de develop |
 | À compléter | Marierachel | À compléter | CODEOWNERS, modèles d'issue et de pull request |
 | TAGNE TIKI Francky Yvan | YVAN-TIKI | IABD | Protection du dépôt, hooks, Dependabot |
