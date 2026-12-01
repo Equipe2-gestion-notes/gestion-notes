@@ -4,7 +4,8 @@
 
 - `main` : branche stable contenant les versions validées.
 - `develop` : branche centrale d'intégration.
-- `feature/nom-tache` : développement d'une fonctionnalité ou réalisation d'une tâche.
+- `feature/<numéro>-<sujet>` : développement d'une fonctionnalité ou d'une tâche liée à une issue (par exemple `feature/15-export-json`).
+- `fix/<numéro>-<sujet>` : correction d'un bug avant publication (par exemple `fix/9-liste-vide`).
 - `release/X.Y.Z` : préparation d'une version, créée depuis `develop`.
 - `hotfix/X.Y.Z` : correction urgente d'une version stable, créée depuis `main`.
 
@@ -82,6 +83,7 @@ Le premier commit est accepté, le second est refusé par `commit-msg`.
 Sous Windows, le fichier `.gitattributes` impose les fins de ligne Unix (LF) aux scripts de hooks. Un hook local peut être contourné avec `--no-verify` : la CI refait donc le contrôle des messages de commit.
 
 Si les hooks ne s'exécutent pas, vérifier que `core.hooksPath` vaut `.githooks` et que les scripts sont exécutables (`git ls-files --stage .githooks` doit afficher `100755`).
+Sous Windows, `chmod` n'existe pas : pour rendre les hooks exécutables dans le dépôt, utiliser `git update-index --chmod=+x .githooks/commit-msg .githooks/pre-commit`, puis commiter.
 
 ## 6. Pull Requests
 
@@ -100,6 +102,7 @@ Revue :
 - La revue est réelle : le relecteur lit les changements et laisse au moins un commentaire utile (question ou remarque) avant d'approuver.
 - La CI doit être verte avant la fusion.
 - Aucun `git push --force` sur une branche partagée, aucun commit direct sur `main` ou `develop`.
+- La fusion se fait avec « Create a merge commit », pour garder les branches visibles dans l'historique.
 
 ## 7. Version stable
 
@@ -110,7 +113,7 @@ La branche `main` contient uniquement les versions stables et validées du proje
 1. Créer `release/X.Y.Z` depuis `develop`.
 2. Mettre à jour la version dans `pyproject.toml` et `gestion_notes/__init__.py`.
 3. Ouvrir une PR de `release/X.Y.Z` vers `main`, la faire relire, la fusionner.
-4. Créer un tag annoté `vX.Y.Z` sur `main` et le pousser : la release GitHub est publiée automatiquement.
+4. Reporter le correctif dans `develop` par une PR de `hotfix/X.Y.Z` vers `develop`.
 5. Reporter `release/X.Y.Z` dans `develop`.
 
 ### Corriger un bug en production
