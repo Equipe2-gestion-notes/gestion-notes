@@ -1,0 +1,46 @@
+name: Pré-revue IA
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  models: read
+
+jobs:
+  pre-revue:
+    # Pas de pré-revue pour les PR venant de forks (token en lecture seule)
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer le diff (tronqué à 12 000 caractères)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr diff ${{ github.event.pull_request.number }} | head -c 12000 > diff.txt
+
+      - name: Pré-revue par le modèle
+        id: ia
+        uses: actions/ai-inference@v1
+        with:
+          model: openai/gpt-4o-mini
+          system-prompt: |
+            Tu es relecteur d'un petit projet Python (gestion de notes, ligne de commande).
+            Tu reçois le diff d'une pull request. Réponds en français, en 5 puces maximum :
+            bugs probables, tests manquants, incohérences avec les conventions
+            (Conventional Commits, branches feature/…), points positifs.
+            Cite les fichiers concernés. Si tu n'es pas sûr, dis-le. Ne réécris pas le code.
+          prompt-file: diff.txt
+
+      - name: Publier le commentaire
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPONSE: ${{ steps.ia.outputs.response }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --body "🤖 **Pré-revue automatique (IA).** Elle ne remplace pas la relecture humaine.
+
+          $REPONSE"
