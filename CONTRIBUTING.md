@@ -63,7 +63,7 @@ git config --get core.hooksPath
 Les hooks versionnés dans `.githooks/` :
 
 - `commit-msg` refuse un message qui ne respecte pas Conventional Commits ;
-- `pre-commit` refuse un fichier `.env`, une clé privée et tout fichier de plus de 5 Mo.
+- `pre-commit` refuse un fichier `.env` (sauf `.env.example`), un fichier de clé privée reconnu à son nom (`.pem`, `.key`, `id_rsa`…) et tout fichier de plus de 5 Mo.
 
 Essai à faire une fois les hooks activés, sur une branche jetable :
 
