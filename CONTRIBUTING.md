@@ -5,7 +5,8 @@
 - `main` : branche stable contenant les versions validées.
 - `develop` : branche centrale d'intégration.
 - `feature/nom-tache` : développement d'une fonctionnalité ou réalisation d'une tâche.
-- `hotfix/nom-correction` : correction urgente d'une version stable.
+- `release/X.Y.Z` : préparation d'une version, créée depuis `develop`.
+- `hotfix/X.Y.Z` : correction urgente d'une version stable, créée depuis `main`.
 
 ## 2. Conventions de travail
 
@@ -60,6 +61,7 @@ Vérifier leur activation :
 ```bash
 git config --get core.hooksPath
 ```
+
 Les hooks versionnés dans `.githooks/` :
 
 - `commit-msg` refuse un message qui ne respecte pas Conventional Commits ;
@@ -79,18 +81,7 @@ Le premier commit est accepté, le second est refusé par `commit-msg`.
 
 Sous Windows, le fichier `.gitattributes` impose les fins de ligne Unix (LF) aux scripts de hooks. Un hook local peut être contourné avec `--no-verify` : la CI refait donc le contrôle des messages de commit.
 
-Le résultat attendu est :
-
-`.githooks`
-
-Deux contrôles sont prévus :
-
-- `commit-msg` : vérifie le format Conventional Commits.
-- `pre-commit` : bloque les fichiers `.env`, les clés privées et les fichiers dépassant 5 Mo.
-
-Pour tester les hooks, chaque membre doit effectuer un commit valide et vérifier qu'un commit non conforme est refusé.
-
-Si les hooks ne fonctionnent pas, vérifier que le dossier `.githooks` est présent et que les scripts sont exécutables.
+Si les hooks ne s'exécutent pas, vérifier que `core.hooksPath` vaut `.githooks` et que les scripts sont exécutables (`git ls-files --stage .githooks` doit afficher `100755`).
 
 ## 6. Pull Requests
 
@@ -110,7 +101,7 @@ Revue :
 - La CI doit être verte avant la fusion.
 - Aucun `git push --force` sur une branche partagée, aucun commit direct sur `main` ou `develop`.
 
- ## 7. Version stable
+## 7. Version stable
 
 La branche `main` contient uniquement les versions stables et validées du projet. Les nouvelles versions sont intégrées depuis `develop` après validation.
 
@@ -127,4 +118,4 @@ La branche `main` contient uniquement les versions stables et validées du proje
 1. Ouvrir une issue qui décrit le constat et les conditions de reproduction.
 2. Créer `hotfix/X.Y.Z` depuis `main`, corriger, tester et mettre à jour la version.
 3. Ouvrir une PR vers `main`, puis créer un tag annoté (par exemple `v1.0.1`).
-4. Reporter le correctif dans `develop`.
+4. Reporter le correctif
