@@ -110,6 +110,21 @@ Revue :
 - La CI doit être verte avant la fusion.
 - Aucun `git push --force` sur une branche partagée, aucun commit direct sur `main` ou `develop`.
 
-## 7. Version stable
+ ## 7. Version stable
 
 La branche `main` contient uniquement les versions stables et validées du projet. Les nouvelles versions sont intégrées depuis `develop` après validation.
+
+### Publier une version
+
+1. Créer `release/X.Y.Z` depuis `develop`.
+2. Mettre à jour la version dans `pyproject.toml` et `gestion_notes/__init__.py`.
+3. Ouvrir une PR de `release/X.Y.Z` vers `main`, la faire relire, la fusionner.
+4. Créer un tag annoté `vX.Y.Z` sur `main` et le pousser : la release GitHub est publiée automatiquement.
+5. Reporter `release/X.Y.Z` dans `develop`.
+
+### Corriger un bug en production
+
+1. Ouvrir une issue qui décrit le constat et les conditions de reproduction.
+2. Créer `hotfix/X.Y.Z` depuis `main`, corriger, tester et mettre à jour la version.
+3. Ouvrir une PR vers `main`, puis créer un tag annoté (par exemple `v1.0.1`).
+4. Reporter le correctif dans `develop`.
