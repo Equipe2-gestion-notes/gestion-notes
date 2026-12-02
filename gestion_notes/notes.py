@@ -12,7 +12,7 @@ def moyenne(notes, coefficients=None):
     total_coeff = sum(coefficients)
     if total_coeff == 0:
         raise ValueError("La somme des coefficients ne peut pas être nulle.")
-    return round(sum(n * c for n, c in zip(notes, coefficients)) / total_coeff, 2)
+    return round(sum(n * c for n, c in zip(notes, coefficients, strict=True)) / total_coeff, 2)
 
 
 def mention(m):
