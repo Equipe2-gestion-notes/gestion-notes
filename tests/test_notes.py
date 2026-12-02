@@ -16,3 +16,14 @@ def test_mentions():
 def test_admis():
     assert admis(10)
     assert not admis(9.99)
+
+
+def test_mention_excellent():
+    assert mention(17.99) == "Très bien"
+    assert mention(18) == "Excellent"
+    assert mention(20) == "Excellent"
+
+
+def test_mention_excellent_moyenne_arrondie():
+    assert moyenne([18, 18, 17.99]) == 18
+    assert mention(moyenne([18, 18, 17.99])) == "Excellent"
