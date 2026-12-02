@@ -17,3 +17,12 @@ Thumbs.db
 
 # Secrets
 .env
+# Fichiers de test et exports locaux
+classement.csv
+donnees/test-note.csv
+# Distributions Python générées
+dist/
+# Liens de documentation des outils de développement
+.agents/
+.claude/
+.claude/
