@@ -3,6 +3,8 @@
 
 def moyenne(notes):
     """Moyenne arithmétique d'une liste de notes sur 20."""
+    if not notes:
+        raise ValueError("Impossible de calculer la moyenne : aucune note fournie.")
     return round(sum(notes) / len(notes), 2)
 
 
