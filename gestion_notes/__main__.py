@@ -15,7 +15,11 @@ def main(argv=None):
     parser.add_argument("--json", metavar="FICHIER", help="exporter le classement en JSON")
     args = parser.parse_args(argv)
 
-    lignes = classer(lire_csv(args.fichier))
+    try:
+        lignes = classer(lire_csv(args.fichier))
+    except ValueError as exc:
+        print(f"Avertissement : {exc}")
+        return
     for rang, nom, moy in lignes:
         print(f"{rang:>3}  {nom:<12} {moy:6.2f}  {mention(moy)}")
 
