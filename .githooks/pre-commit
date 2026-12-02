@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+max_bytes=5242880
+
+for file in $(git diff --cached --name-only --diff-filter=ACM); do
+  base=$(basename "$file")
+
+  if [ "$base" = ".env" ] || { printf '%s\n' "$base" | grep -Eq '^\.env(\..+)?$' && [ "$base" != ".env.example" ]; }; then
+    echo "Erreur pre-commit : fichier d'environnement interdit ($file)." >&2
+    exit 1
+  fi
+
+  if printf '%s\n' "$base" | grep -Eq '\.(pem|key|p12|pfx|jks|keystore)$' || printf '%s\n' "$base" | grep -Eq '^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$'; then
+    echo "Erreur pre-commit : clé privée ou certificat interdit ($file)." >&2
+    exit 1
+  fi
+
+  size=$(git cat-file -s ":$file" 2>/dev/null || wc -c < "$file")
+  if [ "$size" -gt "$max_bytes" ]; then
+    echo "Erreur pre-commit : '$file' dépasse 5 Mo ($size octets)." >&2
+    exit 1
+  fi
+done
