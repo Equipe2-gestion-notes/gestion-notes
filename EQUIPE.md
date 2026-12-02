@@ -1,6 +1,6 @@
 # Équipe
 
-Complétez une ligne par memb
+Complétez une ligne par membre. Le login GitHub doit être celui qui apparaît dans l'historique des commits.
 
 |Nom et prénom|Login GitHub|Spécialité|Rôle principal dans le projet|
 |-|-|-|-|
@@ -10,6 +10,3 @@ Complétez une ligne par memb
 |TAGNE TIKI Francky Yvan|YVAN-TIKI|IABD|Protection du dépôt, hooks, Dependabot|
 |NGALA NOUNGOUE Mireille Stella|ngalanoungoue|IABD|Intégration continue et release automatique|
 |EVINA ZE DIEUBENI Romaric|nedstudio237-cmd|IABD|Wiki, site GitHub Pages, export JSON et fiche d'équipe<br />|
-
-
-
