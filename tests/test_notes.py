@@ -34,3 +34,15 @@ def test_mention_excellent_moyenne_arrondie():
 def test_moyenne_liste_vide():
     with pytest.raises(ValueError, match="aucune note"):
         moyenne([])
+
+
+def test_moyenne_ponderee():
+    assert moyenne([10, 20], coefficients=[1, 3]) == 17.5
+    assert moyenne([12, 15], coefficients=None) == moyenne([12, 15])
+
+
+def test_moyenne_ponderee_erreurs():
+    with pytest.raises(ValueError, match="coefficients"):
+        moyenne([10, 12], coefficients=[1])
+    with pytest.raises(ValueError, match="nulle"):
+        moyenne([10, 12], coefficients=[0, 0])
