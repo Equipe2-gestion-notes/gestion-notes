@@ -6,7 +6,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Site généré par outils/construire_site.py
+# Site généré
 _site/
 
 # Fichiers d'éditeur et système
@@ -17,3 +17,13 @@ Thumbs.db
 
 # Secrets
 .env
+
+# Bases de données locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Fichiers générés
+dist/
+build/
+classement.csv
