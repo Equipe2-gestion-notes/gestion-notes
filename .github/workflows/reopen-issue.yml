@@ -1,0 +1,74 @@
+name: Réouverture des Issues fermées manuellement
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  verify-closure:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Vérifier si une Pull Request a été fusionnée
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issueNumber = context.issue.number;
+            const { owner, repo } = context.repo;
+
+            const events = await github.paginate(
+              github.rest.issues.listEventsForTimeline,
+              {
+                owner,
+                repo,
+                issue_number: issueNumber,
+                per_page: 100
+              }
+            );
+
+            let mergedPR = false;
+
+            for (const event of events) {
+              if (
+                event.event === "cross-referenced" &&
+                event.source?.issue?.pull_request
+              ) {
+                const prNumber = event.source.issue.number;
+
+                const { data: pr } = await github.rest.pulls.get({
+                  owner,
+                  repo,
+                  pull_number: prNumber
+                });
+
+                if (pr.merged_at) {
+                  mergedPR = true;
+                  break;
+                }
+              }
+            }
+
+            if (mergedPR) {
+              core.info("Issue liée à une Pull Request fusionnée. Fermeture autorisée.");
+              return;
+            }
+
+            await github.rest.issues.update({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              state: "open"
+            });
+
+            const actor = context.payload.sender.login;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              body: `Bonjour @${actor},\n\nCette Issue a été fermée manuellement. Or, les Issues ne doivent pas être fermées directement.\n\nPour résoudre une Issue, veuillez suivre cette procédure :\n1. Créer une branche dédiée.\n2. Effectuer et pousser la correction.\n3. Ouvrir une Pull Request contenant la référence \`Fixes #${issueNumber}\`.\n4. Attendre la fusion de la Pull Request.\n\nL'Issue sera alors fermée automatiquement par GitHub.\n\nMerci de respecter cette procédure.`
+            });
