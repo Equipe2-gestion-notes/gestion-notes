@@ -1,3 +1,4 @@
+
 name: Validation des Pull Requests
 
 on:
@@ -16,34 +17,45 @@ jobs:
       - name: Vérifier le contenu de la Pull Request
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+        shell: bash
         run: |
+          set -e
+
           if [ -z "$PR_BODY" ]; then
             echo "::error::La description de la Pull Request est obligatoire."
             exit 1
           fi
 
-          echo "$PR_BODY" > pr_body.txt
+          printf '%s\n' "$PR_BODY" > pr_body.txt
 
-          if ! grep -Eq '^[[:space:]]*-[[:space:]]*\[[xX ]\][[:space:]]*(Correction d'une Issue existante|Apport libre)' pr_body.txt; then
-            echo "::error::Choisissez un type de contribution dans la description."
+          # Vérifier le type de contribution
+          if ! grep -Eq "^[[:space:]]*-[[:space:]]*\[[xX ]\][[:space:]]*(Correction d'une Issue existante|Apport libre)" pr_body.txt; then
+            echo "::error::Choisissez un type de contribution."
             exit 1
           fi
 
-          if ! grep -q "Qu'est-ce qui a changé ?" pr_body.txt; then
-            echo "::error::La section Qu'est-ce qui a changé ? est obligatoire."
+          # Vérifier les deux rubriques obligatoires
+          if ! grep -Fq "Qu'est-ce qui a changé ?" pr_body.txt; then
+            echo "::error::La rubrique Qu'est-ce qui a changé ? est obligatoire."
             exit 1
           fi
 
-          if ! grep -q "Pourquoi ce changement ?" pr_body.txt; then
-            echo "::error::La section Pourquoi ce changement ? est obligatoire."
+          if ! grep -Fq "Pourquoi ce changement ?" pr_body.txt; then
+            echo "::error::La rubrique Pourquoi ce changement ? est obligatoire."
             exit 1
           fi
 
-          if grep -Eq '^[[:space:]]*-[[:space:]]*\[[xX]\][[:space:]]*Correction d'une Issue existante' pr_body.txt; then
-            if ! grep -Eiq 'Fixes #[0-9]+' pr_body.txt; then
+          # Détecter le type sélectionné
+          if grep -Eq "^[[:space:]]*-[[:space:]]*\[[xX]\][[:space:]]*Correction d'une Issue existante" pr_body.txt; then
+
+            if ! grep -Eiq "Fixes #[0-9]+" pr_body.txt; then
               echo "::error::Une correction doit contenir Fixes #NUMERO."
               exit 1
             fi
+
+          elif ! grep -Eq "^[[:space:]]*-[[:space:]]*\[[xX]\][[:space:]]*Apport libre" pr_body.txt; then
+            echo "::error::Vous devez sélectionner une seule catégorie."
+            exit 1
           fi
 
           echo "Pull Request conforme."
